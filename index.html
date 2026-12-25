@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGEVERSE — Your Life, Beautifully Calculated</title>
+  <meta name="description" content="Futuristic age calculator, live birthday countdown, smart birthday reminders, and life statistics visualizer built with Three.js and GSAP." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+  <!-- Cinematic Loading Screen -->
+  <div id="loader" class="loader" aria-hidden="false">
+    <div class="loader__bg"></div>
+    <div class="loader__content">
+      <div class="loader__orb" aria-hidden="true">
+        <span class="loader__ring loader__ring--1"></span>
+        <span class="loader__ring loader__ring--2"></span>
+        <span class="loader__ring loader__ring--3"></span>
+        <span class="loader__core"></span>
+      </div>
+      <div class="loader__brand">
+        <span class="loader__title">AGEVERSE</span>
+        <span class="loader__tagline">Your Life, Beautifully Calculated</span>
+      </div>
+      <div class="loader__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="loader__bar-fill" id="loaderBarFill"></div>
+      </div>
+      <div class="loader__status" id="loaderStatus">Synchronizing cosmic clock…</div>
+    </div>
+  </div>
+
+  <!-- 3D Background Canvas -->
+  <div id="bg-canvas-wrap" class="bg-canvas-wrap" aria-hidden="true">
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-aurora bg-aurora--1"></div>
+    <div class="bg-aurora bg-aurora--2"></div>
+    <div class="bg-aurora bg-aurora--3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Mobile Top Bar -->
+    <header class="mobile-header">
+      <button type="button" class="brand brand--compact" data-nav="home" aria-label="Go to Home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <defs>
+              <linearGradient id="logoGradMob" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#a855f7" />
+                <stop offset="50%" stop-color="#6366f1" />
+                <stop offset="100%" stop-color="#06b6d4" />
+              </linearGradient>
+            </defs>
+            <circle cx="20" cy="20" r="16" stroke="url(#logoGradMob)" stroke-width="2.2" opacity="0.55" />
+            <ellipse cx="20" cy="20" rx="16" ry="7.5" transform="rotate(-32 20 20)" stroke="url(#logoGradMob)" stroke-width="2.2" />
+            <circle cx="20" cy="20" r="5" fill="url(#logoGradMob)" />
+            <circle cx="31.5" cy="11.5" r="2.2" fill="#38bdf8" />
+          </svg>
+        </span>
+        <span class="brand__name">AGEVERSE</span>
+      </button>
+      <div class="mobile-header__actions">
+        <button type="button" class="icon-btn" id="mobileThemeBtn" aria-label="Toggle theme" title="Toggle theme">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar__top">
+        <button type="button" class="brand" data-nav="home" aria-label="AGEVERSE Home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <defs>
+                <linearGradient id="logoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#c084fc" />
+                  <stop offset="50%" stop-color="#7c3aed" />
+                  <stop offset="100%" stop-color="#06b6d4" />
+                </linearGradient>
+              </defs>
+              <circle cx="20" cy="20" r="16" stroke="url(#logoGrad)" stroke-width="2" opacity="0.5" />
+              <ellipse cx="20" cy="20" rx="16" ry="7.2" transform="rotate(-32 20 20)" stroke="url(#logoGrad)" stroke-width="2.2" />
+              <ellipse cx="20" cy="20" rx="12" ry="4.8" transform="rotate(36 20 20)" stroke="#38bdf8" stroke-width="1.4" opacity="0.7" />
+              <circle cx="20" cy="20" r="4.8" fill="url(#logoGrad)" />
+              <circle cx="31.5" cy="11.5" r="2.2" fill="#38bdf8" />
+            </svg>
+          </span>
+          <span class="brand__text">
+            <span class="brand__name">AGEVERSE</span>
+            <span class="brand__sub">CHRONO SUITE</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="nav" role="navigation">
+        <button type="button" class="nav__item is-active" data-nav="home">
+          <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav__item" data-nav="calculator">
+          <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/><line x1="8" y1="19" x2="16" y2="19"/></svg>
+          <span>Age Calculator</span>
+        </button>
+        <button type="button" class="nav__item" data-nav="countdown">
+          <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6M12 2v3"/></svg>
+          <span>Birthday Countdown</span>
+        </button>
+        <button type="button" class="nav__item" data-nav="reminders">
+          <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span>Reminders</span>
+          <span class="nav__badge" id="navReminderCount">0</span>
+        </button>
+        <button type="button" class="nav__item" data-nav="statistics">
+          <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
+          <span>Life Statistics</span>
+        </button>
+        <button type="button" class="nav__item" data-nav="settings">
+          <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar-clock glass-subtle">
+          <div class="sidebar-clock__time" id="sidebarClock">--:--:--</div>
+          <div class="sidebar-clock__date" id="sidebarDate">Loading…</div>
+        </div>
+        <button type="button" class="theme-pill" id="sidebarThemeBtn" aria-label="Switch color theme">
+          <span class="theme-pill__icons">
+            <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </span>
+          <span id="sidebarThemeLabel">Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="main" id="main">
+      <!-- ==================== VIEW 1: HOME DASHBOARD ==================== -->
+      <section class="view is-active" id="view-home" data-view="home" aria-labelledby="homeTitle">
+        <div class="view__header hero-bar">
+          <div>
+            <p class="eyebrow"><span class="pulse-dot"></span> Live Chrono Telemetry</p>
+            <h1 class="view__title" id="homeTitle">Welcome back, <span class="gradient-text" id="homeGreetingName">Explorer</span></h1>
+            <p class="view__subtitle">Your life timeline, birthday countdowns, and cosmic milestones — calculated in real time.</p>
+          </div>
+          <div class="live-clock-card glass glow-border" data-tilt>
+            <div class="live-clock__time mono" id="heroClock">--:--:--</div>
+            <div class="live-clock__meta">
+              <span id="heroClockPeriod">--</span>
+              <span class="dot-sep">•</span>
+              <span id="heroDate">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Top Bento Grid -->
+        <div class="grid grid--hero">
+          <!-- Primary Quick Age Card -->
+          <article class="card glass glow-border hero-age-card" data-tilt>
+            <div class="card__head">
+              <div>
+                <span class="chip chip--violet">Quick Access</span>
+                <h2 class="card__title">Age Calculator</h2>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-nav="calculator">Open Full →</button>
+            </div>
+
+            <form id="quickDobForm" class="quick-dob-form" novalidate>
+              <label class="field-label" for="quickDobInput">Enter your date of birth</label>
+              <div class="quick-dob-row">
+                <input type="date" id="quickDobInput" class="input" max="" required />
+                <button type="submit" class="btn btn--neon">Calculate</button>
+              </div>
+              <p class="field-error" id="quickDobError" role="alert"></p>
+            </form>
+
+            <div class="quick-age-summary" id="homeAgeSummary">
+              <div class="quick-age-empty" id="homeAgeEmpty">
+                <p>Enter your date of birth above to unlock your live age ticker, birthday countdown, and personalized life statistics.</p>
+              </div>
+              <div class="quick-age-populated is-hidden" id="homeAgePopulated">
+                <div class="age-big-row">
+                  <div class="age-big-item">
+                    <span class="age-big-num mono gradient-text" id="homeYears">0</span>
+                    <span class="age-big-label">Years</span>
+                  </div>
+                  <div class="age-big-item">
+                    <span class="age-big-num mono" id="homeMonths">0</span>
+                    <span class="age-big-label">Months</span>
+                  </div>
+                  <div class="age-big-item">
+                    <span class="age-big-num mono" id="homeDays">0</span>
+                    <span class="age-big-label">Days</span>
+                  </div>
+                </div>
+                <div class="quick-age-foot">
+                  <span class="badge-pill" id="homeZodiac">—</span>
+                  <span class="badge-pill" id="homeBornDay">Born —</span>
+                  <span class="badge-pill mono" id="homeLiveSeconds">0s lived</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Next Birthday Countdown Highlight -->
+          <article class="card glass glow-border countdown-card-mini" data-tilt>
+            <div class="card__head">
+              <div>
+                <span class="chip chip--blue">Next Milestone</span>
+                <h2 class="card__title">Next Birthday Countdown</h2>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-nav="countdown">Expand →</button>
+            </div>
+            <div class="mini-countdown" id="homeCountdownGrid">
+              <div class="mini-cd-box">
+                <span class="mini-cd-num mono" id="homeCdDays">--</span>
+                <span class="mini-cd-label">Days</span>
+              </div>
+              <div class="mini-cd-box">
+                <span class="mini-cd-num mono" id="homeCdHours">--</span>
+                <span class="mini-cd-label">Hours</span>
+              </div>
+              <div class="mini-cd-box">
+                <span class="mini-cd-num mono" id="homeCdMins">--</span>
+                <span class="mini-cd-label">Mins</span>
+              </div>
+              <div class="mini-cd-box">
+                <span class="mini-cd-num mono" id="homeCdSecs">--</span>
+                <span class="mini-cd-label">Secs</span>
+              </div>
+            </div>
+            <div class="countdown-card-mini__footer">
+              <span id="homeCdTarget">Set your birthday to activate countdown</span>
+              <span class="chip chip--soft" id="homeCdTurning">—</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Animated Life Stats Overview Row -->
+        <div class="grid grid--4 stats-strip">
+          <article class="stat-card glass" data-tilt>
+            <div class="stat-card__icon stat-card__icon--violet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="stat-card__label">Total Days Lived</div>
+            <div class="stat-card__value mono" id="homeStatDays">—</div>
+            <div class="stat-card__sub" id="homeStatDaysSub">Enter DOB to track</div>
+          </article>
+          <article class="stat-card glass" data-tilt>
+            <div class="stat-card__icon stat-card__icon--blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+            <div class="stat-card__label">Total Weeks Lived</div>
+            <div class="stat-card__value mono" id="homeStatWeeks">—</div>
+            <div class="stat-card__sub" id="homeStatWeeksSub">7-day cycles completed</div>
+          </article>
+          <article class="stat-card glass" data-tilt>
+            <div class="stat-card__icon stat-card__icon--cyan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 2v10l7-3"/></svg>
+            </div>
+            <div class="stat-card__label">Total Months Lived</div>
+            <div class="stat-card__value mono" id="homeStatMonths">—</div>
+            <div class="stat-card__sub" id="homeStatMonthsSub">Completed calendar months</div>
+          </article>
+          <article class="stat-card glass" data-tilt>
+            <div class="stat-card__icon stat-card__icon--pink">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div class="stat-card__label">Hours Lived</div>
+            <div class="stat-card__value mono" id="homeStatHours">—</div>
+            <div class="stat-card__sub" id="homeStatHoursSub">Ticking every second</div>
+          </article>
+        </div>
+
+        <!-- Home Bottom Grid: Upcoming Reminders & Quick Overview -->
+        <div class="grid grid--2">
+          <article class="card glass" data-tilt>
+            <div class="card__head">
+              <div>
+                <h2 class="card__title">Upcoming Reminders</h2>
+                <p class="card__desc">Soonest saved birthdays from your vault</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-nav="reminders">Manage →</button>
+            </div>
+            <div id="homeUpcomingReminders" class="reminder-mini-list"></div>
+          </article>
+
+          <article class="card glass" data-tilt>
+            <div class="card__head">
+              <div>
+                <h2 class="card__title">Life Snapshot</h2>
+                <p class="card__desc">Current orbit & next landmark</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-nav="statistics">Full Stats →</button>
+            </div>
+            <div class="snapshot-ring-row">
+              <div class="mini-ring-wrap">
+                <svg class="progress-ring" viewBox="0 0 120 120" width="128" height="128" aria-hidden="true">
+                  <circle class="progress-ring__track" cx="60" cy="60" r="50" />
+                  <circle class="progress-ring__bar" id="homeYearRing" cx="60" cy="60" r="50" stroke="url(#ringGrad1)" />
+                  <defs>
+                    <linearGradient id="ringGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#c084fc" />
+                      <stop offset="100%" stop-color="#06b6d4" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="mini-ring-label">
+                  <span class="mono" id="homeYearRingPct">0%</span>
+                  <small>Year Done</small>
+                </div>
+              </div>
+              <div class="snapshot-info">
+                <div class="snapshot-item">
+                  <span class="snapshot-item__k">Next Milestone</span>
+                  <span class="snapshot-item__v" id="homeNextMilestone">—</span>
+                </div>
+                <div class="snapshot-item">
+                  <span class="snapshot-item__k">Current Milestone Date</span>
+                  <span class="snapshot-item__v mono" id="homeNextMilestoneDate">—</span>
+                </div>
+                <div class="snapshot-item">
+                  <span class="snapshot-item__k">Active Reminders</span>
+                  <span class="snapshot-item__v mono" id="homeReminderTotal">0 saved</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: ADVANCED AGE CALCULATOR ==================== -->
+      <section class="view" id="view-calculator" data-view="calculator" aria-labelledby="calcTitle">
+        <div class="view__header">
+          <div>
+            <p class="eyebrow">Precision Chronometer</p>
+            <h1 class="view__title" id="calcTitle">Advanced <span class="gradient-text">Age Calculator</span></h1>
+            <p class="view__subtitle">Leap-year aware calendar math with live seconds ticker, zodiac profiling, and birthday insights.</p>
+          </div>
+        </div>
+
+        <article class="card glass glow-border calc-input-card">
+          <form id="calcForm" class="calc-form" novalidate>
+            <div class="form-group">
+              <label class="field-label" for="calcDob">Date of Birth *</label>
+              <input type="date" id="calcDob" class="input" required />
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="calcTime">Birth Time (optional)</label>
+              <input type="time" id="calcTime" class="input" value="00:00" />
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="calcAsOf">Calculate As Of</label>
+              <input type="date" id="calcAsOf" class="input" />
+              <small class="field-hint">Leave blank to use live current time</small>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn--neon">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                Calculate Age
+              </button>
+              <button type="button" class="btn btn--ghost" id="calcResetBtn">Use Now</button>
+            </div>
+          </form>
+          <p class="field-error" id="calcError" role="alert"></p>
+        </article>
+
+        <!-- Empty State -->
+        <div class="card glass empty-state" id="calcEmptyState">
+          <div class="empty-state__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <h3>Ready to compute your timeline</h3>
+          <p>Select a valid date of birth above and click <strong>Calculate Age</strong> to see every unit down to the second.</p>
+        </div>
+
+        <!-- Results Container -->
+        <div id="calcResults" class="calc-results is-hidden">
+          <!-- Primary Exact Age Hero -->
+          <article class="card glass glow-border age-hero-result" data-tilt>
+            <div class="age-hero-result__top">
+              <div>
+                <span class="chip chip--violet">Exact Chronological Age</span>
+                <div class="exact-age-display">
+                  <div class="exact-age-unit">
+                    <span class="exact-age-num mono gradient-text" id="resYears">0</span>
+                    <span class="exact-age-lbl">Years</span>
+                  </div>
+                  <div class="exact-age-sep">,</div>
+                  <div class="exact-age-unit">
+                    <span class="exact-age-num mono" id="resMonths">0</span>
+                    <span class="exact-age-lbl">Months</span>
+                  </div>
+                  <div class="exact-age-sep">&amp;</div>
+                  <div class="exact-age-unit">
+                    <span class="exact-age-num mono" id="resDays">0</span>
+                    <span class="exact-age-lbl">Days</span>
+                  </div>
+                </div>
+              </div>
+              <div class="age-hero-result__actions">
+                <button type="button" class="btn btn--soft btn--sm" id="saveAsMyDobBtn">Save as My Birthday</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="addCalcToReminderBtn">+ Add to Reminders</button>
+              </div>
+            </div>
+            <div class="live-counter-strip">
+              <span class="live-counter-strip__tag"><span class="pulse-dot"></span> <span id="resLiveLabel">Live Age Counter</span></span>
+              <span class="live-counter-strip__value mono" id="resLiveTicker">0y 0m 0d 00h 00m 00s</span>
+            </div>
+          </article>
+
+          <!-- Unit Totals Grid -->
+          <div class="grid grid--4">
+            <article class="stat-card glass" data-tilt>
+              <div class="stat-card__label">Total Months</div>
+              <div class="stat-card__value mono" id="resTotalMonths">0</div>
+              <div class="stat-card__sub" id="resTotalMonthsDec">—</div>
+            </article>
+            <article class="stat-card glass" data-tilt>
+              <div class="stat-card__label">Total Weeks</div>
+              <div class="stat-card__value mono" id="resTotalWeeks">0</div>
+              <div class="stat-card__sub" id="resWeeksRem">—</div>
+            </article>
+            <article class="stat-card glass" data-tilt>
+              <div class="stat-card__label">Total Days</div>
+              <div class="stat-card__value mono" id="resTotalDays">0</div>
+              <div class="stat-card__sub" id="resLeapInfo">—</div>
+            </article>
+            <article class="stat-card glass" data-tilt>
+              <div class="stat-card__label">Total Hours</div>
+              <div class="stat-card__value mono" id="resTotalHours">0</div>
+              <div class="stat-card__sub">Exact elapsed hours</div>
+            </article>
+          </div>
+
+          <div class="grid grid--2">
+            <article class="stat-card glass" data-tilt>
+              <div class="stat-card__label">Total Minutes</div>
+              <div class="stat-card__value mono gradient-text" id="resTotalMinutes">0</div>
+              <div class="stat-card__sub">Continuously synchronized</div>
+            </article>
+            <article class="stat-card glass" data-tilt>
+              <div class="stat-card__label">Total Seconds</div>
+              <div class="stat-card__value mono gradient-text" id="resTotalSeconds">0</div>
+              <div class="stat-card__sub">Live heartbeat of your timeline</div>
+            </article>
+          </div>
+
+          <!-- Astrology & Next Birthday Insights -->
+          <div class="grid grid--3">
+            <article class="card glass info-card" data-tilt>
+              <span class="chip chip--blue">Day Born</span>
+              <div class="info-card__big" id="resBornDay">—</div>
+              <p class="info-card__sub" id="resBornDateFull">—</p>
+            </article>
+            <article class="card glass info-card" data-tilt>
+              <span class="chip chip--violet">Zodiac Sign</span>
+              <div class="info-card__big" id="resZodiac">—</div>
+              <p class="info-card__sub" id="resZodiacMeta">—</p>
+            </article>
+            <article class="card glass info-card" data-tilt>
+              <span class="chip chip--cyan">Next Birthday</span>
+              <div class="info-card__big" id="resNextBdayDate">—</div>
+              <p class="info-card__sub" id="resNextBdayRem">—</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: BIRTHDAY COUNTDOWN ==================== -->
+      <section class="view" id="view-countdown" data-view="countdown" aria-labelledby="cdTitle">
+        <div class="view__header hero-bar">
+          <div>
+            <p class="eyebrow">Real-Time Countdown Engine</p>
+            <h1 class="view__title" id="cdTitle">Birthday <span class="gradient-text">Countdown</span></h1>
+            <p class="view__subtitle">Watch every second tick toward the next celebration — yours or anyone in your reminders.</p>
+          </div>
+          <div class="cd-selector-wrap">
+            <label class="field-label" for="cdPersonSelect">Counting down to</label>
+            <select id="cdPersonSelect" class="input input--select">
+              <option value="self">My Birthday</option>
+            </select>
+          </div>
+        </div>
+
+        <article class="card glass glow-border cd-hero-card">
+          <div class="cd-hero-top">
+            <div>
+              <span class="chip chip--violet" id="cdBadge">Primary Birthday</span>
+              <h2 class="cd-person-name" id="cdPersonName">Your Next Birthday</h2>
+              <p class="cd-target-date" id="cdTargetDate">Set your date of birth in Age Calculator or Settings to begin.</p>
+            </div>
+            <div class="cd-turning-pill" id="cdTurningAge">—</div>
+          </div>
+
+          <div class="cd-digits-grid" aria-live="off">
+            <div class="cd-digit-card glass-subtle" data-tilt>
+              <span class="cd-digit mono gradient-text" id="cdDays">000</span>
+              <span class="cd-label">Days</span>
+            </div>
+            <div class="cd-digit-card glass-subtle" data-tilt>
+              <span class="cd-digit mono" id="cdHours">00</span>
+              <span class="cd-label">Hours</span>
+            </div>
+            <div class="cd-digit-card glass-subtle" data-tilt>
+              <span class="cd-digit mono" id="cdMins">00</span>
+              <span class="cd-label">Minutes</span>
+            </div>
+            <div class="cd-digit-card glass-subtle" data-tilt>
+              <span class="cd-digit mono" id="cdSecs">00</span>
+              <span class="cd-label">Seconds</span>
+            </div>
+          </div>
+
+          <div class="cd-progress-wrap">
+            <div class="cd-progress-head">
+              <span>Year Progress Since Last Birthday</span>
+              <span class="mono" id="cdProgressPct">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-bar__fill" id="cdProgressFill" style="width: 0%"></div>
+            </div>
+            <p class="cd-leap-note" id="cdLeapNote"></p>
+          </div>
+        </article>
+
+        <div class="grid grid--2">
+          <article class="card glass" data-tilt>
+            <div class="card__head">
+              <div>
+                <h2 class="card__title">Upcoming 5 Birthdays</h2>
+                <p class="card__desc">Day of the week for future celebrations</p>
+              </div>
+            </div>
+            <div class="future-bday-list" id="cdFutureList"></div>
+          </article>
+
+          <article class="card glass" data-tilt>
+            <div class="card__head">
+              <div>
+                <h2 class="card__title">Quick Birthday Check</h2>
+                <p class="card__desc">Jump straight to reminders or calculate someone else</p>
+              </div>
+            </div>
+            <div class="cd-quick-info" id="cdQuickInfo">
+              <div class="snapshot-item">
+                <span class="snapshot-item__k">Zodiac Sign</span>
+                <span class="snapshot-item__v" id="cdZodiac">—</span>
+              </div>
+              <div class="snapshot-item">
+                <span class="snapshot-item__k">Born On</span>
+                <span class="snapshot-item__v" id="cdBornDay">—</span>
+              </div>
+              <div class="snapshot-item">
+                <span class="snapshot-item__k">Total Days Until Celebration</span>
+                <span class="snapshot-item__v mono" id="cdTotalDaysLeft">—</span>
+              </div>
+              <div class="snapshot-item">
+                <span class="snapshot-item__k">Hours Remaining</span>
+                <span class="snapshot-item__v mono" id="cdTotalHoursLeft">—</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn--soft btn--sm" data-nav="calculator">Open Calculator</button>
+              <button type="button" class="btn btn--ghost btn--sm" data-nav="reminders">Manage Reminders</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: SMART BIRTHDAY REMINDERS ==================== -->
+      <section class="view" id="view-reminders" data-view="reminders" aria-labelledby="remTitle">
+        <div class="view__header hero-bar">
+          <div>
+            <p class="eyebrow">Smart Birthday Vault</p>
+            <h1 class="view__title" id="remTitle">Birthday <span class="gradient-text">Reminders</span></h1>
+            <p class="view__subtitle">Save important birthdays in LocalStorage and receive live browser alerts when their day arrives.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn--soft btn--sm" id="remNotifBtn">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span id="remNotifBtnLabel">Enable Alerts</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Notification Banner -->
+        <div class="notif-banner glass-subtle" id="remNotifStatusBanner">
+          <span class="pulse-dot" id="remNotifDot"></span>
+          <span id="remNotifStatusText">Notifications are not enabled yet. Enable them to receive birthday alerts while AGEVERSE is open.</span>
+          <button type="button" class="btn btn--ghost btn--sm" id="remTestNotifBtn">Test Alert</button>
+        </div>
+
+        <div class="grid grid--rem">
+          <!-- Add Reminder Form -->
+          <article class="card glass glow-border rem-form-card">
+            <div class="card__head">
+              <div>
+                <h2 class="card__title">Add Reminder</h2>
+                <p class="card__desc">Save a person's birthday permanently in your browser</p>
+              </div>
+            </div>
+            <form id="reminderForm" novalidate>
+              <div class="form-group">
+                <label class="field-label" for="remName">Person's Name *</label>
+                <input type="text" id="remName" class="input" placeholder="e.g., Maya Lin" maxlength="60" required />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="remDob">Date of Birth *</label>
+                <input type="date" id="remDob" class="input" required />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="remTag">Relationship</label>
+                <select id="remTag" class="input input--select">
+                  <option value="Friend">Friend</option>
+                  <option value="Family">Family</option>
+                  <option value="Partner">Partner</option>
+                  <option value="Colleague">Colleague</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="remNote">Gift Idea / Note (optional)</label>
+                <input type="text" id="remNote" class="input" placeholder="e.g., Loves sci-fi books" maxlength="120" />
+              </div>
+              <p class="field-error" id="remFormError" role="alert"></p>
+              <button type="submit" class="btn btn--neon btn--full">Save Birthday Reminder</button>
+            </form>
+          </article>
+
+          <!-- Reminders List -->
+          <div class="rem-list-panel">
+            <div class="rem-toolbar glass-subtle">
+              <div class="search-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="remSearch" class="input input--search" placeholder="Search name or note…" />
+              </div>
+              <select id="remFilter" class="input input--select input--compact" aria-label="Filter by relationship">
+                <option value="all">All</option>
+                <option value="Family">Family</option>
+                <option value="Friend">Friend</option>
+                <option value="Partner">Partner</option>
+                <option value="Colleague">Colleague</option>
+                <option value="Other">Other</option>
+              </select>
+              <span class="chip chip--soft mono" id="remCountChip">0 total</span>
+            </div>
+
+            <div id="remindersList" class="reminders-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: LIFE STATISTICS ==================== -->
+      <section class="view" id="view-statistics" data-view="statistics" aria-labelledby="statsTitle">
+        <div class="view__header">
+          <div>
+            <p class="eyebrow">Visual Timeline Analytics</p>
+            <h1 class="view__title" id="statsTitle">Life <span class="gradient-text">Statistics</span></h1>
+            <p class="view__subtitle">Circular progress rings, lived-unit totals, and cosmic milestones built from your birthday.</p>
+          </div>
+        </div>
+
+        <div class="card glass empty-state is-hidden" id="statsEmptyState">
+          <div class="empty-state__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
+          </div>
+          <h3>Add your birthday to visualize your life</h3>
+          <p>Enter your date of birth in the Age Calculator or Settings to generate your live progress rings and milestones.</p>
+          <button type="button" class="btn btn--neon" data-nav="calculator">Go to Age Calculator</button>
+        </div>
+
+        <div id="statsContent">
+          <!-- Primary Metric Cards -->
+          <div class="grid grid--4">
+            <article class="stat-card glass glow-border" data-tilt>
+              <div class="stat-card__label">Total Days Lived</div>
+              <div class="stat-card__value mono gradient-text" id="statDays">0</div>
+              <div class="stat-card__sub" id="statDaysPct">—</div>
+            </article>
+            <article class="stat-card glass glow-border" data-tilt>
+              <div class="stat-card__label">Total Weeks Lived</div>
+              <div class="stat-card__value mono" id="statWeeks">0</div>
+              <div class="stat-card__sub">Complete 7-day spans</div>
+            </article>
+            <article class="stat-card glass glow-border" data-tilt>
+              <div class="stat-card__label">Total Months Lived</div>
+              <div class="stat-card__value mono" id="statMonths">0</div>
+              <div class="stat-card__sub">Completed calendar months</div>
+            </article>
+            <article class="stat-card glass glow-border" data-tilt>
+              <div class="stat-card__label">Approx. Hours Lived</div>
+              <div class="stat-card__value mono" id="statHours">0</div>
+              <div class="stat-card__sub" id="statMinutesSub">—</div>
+            </article>
+          </div>
+
+          <!-- Circular Progress Rings -->
+          <div class="grid grid--4 rings-grid">
+            <article class="card glass ring-card" data-tilt>
+              <div class="ring-container">
+                <svg class="progress-ring progress-ring--lg" viewBox="0 0 140 140">
+                  <defs>
+                    <linearGradient id="ringViolet" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7c3aed"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="progress-ring__track" cx="70" cy="70" r="56"/>
+                  <circle class="progress-ring__bar" id="ringAgeYear" cx="70" cy="70" r="56" stroke="url(#ringViolet)"/>
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-pct mono" id="ringAgeYearPct">0%</span>
+                  <span class="ring-cap">Current Year</span>
+                </div>
+              </div>
+              <h3 class="ring-title">Year of Life</h3>
+              <p class="ring-desc" id="ringAgeYearDesc">Elapsed since your last birthday</p>
+            </article>
+
+            <article class="card glass ring-card" data-tilt>
+              <div class="ring-container">
+                <svg class="progress-ring progress-ring--lg" viewBox="0 0 140 140">
+                  <defs>
+                    <linearGradient id="ringBlue" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#3b82f6"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="progress-ring__track" cx="70" cy="70" r="56"/>
+                  <circle class="progress-ring__bar" id="ringDecade" cx="70" cy="70" r="56" stroke="url(#ringBlue)"/>
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-pct mono" id="ringDecadePct">0%</span>
+                  <span class="ring-cap">Decade</span>
+                </div>
+              </div>
+              <h3 class="ring-title">Current Decade</h3>
+              <p class="ring-desc" id="ringDecadeDesc">Progress through your current 10-year era</p>
+            </article>
+
+            <article class="card glass ring-card" data-tilt>
+              <div class="ring-container">
+                <svg class="progress-ring progress-ring--lg" viewBox="0 0 140 140">
+                  <defs>
+                    <linearGradient id="ringCyan" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#06b6d4"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="progress-ring__track" cx="70" cy="70" r="56"/>
+                  <circle class="progress-ring__bar" id="ringCalendarYear" cx="70" cy="70" r="56" stroke="url(#ringCyan)"/>
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-pct mono" id="ringCalendarYearPct">0%</span>
+                  <span class="ring-cap">Calendar</span>
+                </div>
+              </div>
+              <h3 class="ring-title">Calendar Year</h3>
+              <p class="ring-desc" id="ringCalendarYearDesc">Share of the current year completed</p>
+            </article>
+
+            <article class="card glass ring-card" data-tilt>
+              <div class="ring-container">
+                <svg class="progress-ring progress-ring--lg" viewBox="0 0 140 140">
+                  <defs>
+                    <linearGradient id="ringPink" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#e879f9"/><stop offset="100%" stop-color="#6366f1"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="progress-ring__track" cx="70" cy="70" r="56"/>
+                  <circle class="progress-ring__bar" id="ringLifeBench" cx="70" cy="70" r="56" stroke="url(#ringPink)"/>
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-pct mono" id="ringLifeBenchPct">0%</span>
+                  <span class="ring-cap">80-Yr Ref</span>
+                </div>
+              </div>
+              <h3 class="ring-title">80-Year Benchmark</h3>
+              <p class="ring-desc" id="ringLifeBenchDesc">Illustrative milestone gauge</p>
+            </article>
+          </div>
+
+          <!-- Highlight Cards & Milestone Timeline -->
+          <div class="grid grid--2">
+            <article class="card glass" data-tilt>
+              <div class="card__head">
+                <div>
+                  <h2 class="card__title">Age &amp; Birthday Spotlight</h2>
+                  <p class="card__desc">Your next milestone & approximate biological estimates</p>
+                </div>
+              </div>
+              <div class="spotlight-grid">
+                <div class="snapshot-item">
+                  <span class="snapshot-item__k">Upcoming Birthday</span>
+                  <span class="snapshot-item__v" id="statNextBday">—</span>
+                </div>
+                <div class="snapshot-item">
+                  <span class="snapshot-item__k">Current Age Milestone</span>
+                  <span class="snapshot-item__v" id="statCurrentMilestone">—</span>
+                </div>
+                <div class="snapshot-item">
+                  <span class="snapshot-item__k">Approx. Heartbeats (~72 bpm)</span>
+                  <span class="snapshot-item__v mono" id="statHeartbeats">—</span>
+                </div>
+                <div class="snapshot-item">
+                  <span class="snapshot-item__k">Approx. Earth Orbits Completed</span>
+                  <span class="snapshot-item__v mono" id="statOrbits">—</span>
+                </div>
+                <div class="snapshot-item">
+                  <span class="snapshot-item__k">Approx. Sleep Hours (8h/day)</span>
+                  <span class="snapshot-item__v mono" id="statSleep">—</span>
+                </div>
+                <div class="snapshot-item">
+                  <span class="snapshot-item__k">Approx. Breaths (~16/min)</span>
+                  <span class="snapshot-item__v mono" id="statBreaths">—</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card glass" data-tilt>
+              <div class="card__head">
+                <div>
+                  <h2 class="card__title">Cosmic Milestone Timeline</h2>
+                  <p class="card__desc">Reached and upcoming numerical landmarks</p>
+                </div>
+              </div>
+              <div class="milestone-list" id="milestoneList"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: SETTINGS ==================== -->
+      <section class="view" id="view-settings" data-view="settings" aria-labelledby="setTitle">
+        <div class="view__header">
+          <div>
+            <p class="eyebrow">Control Center</p>
+            <h1 class="view__title" id="setTitle">App <span class="gradient-text">Settings</span></h1>
+            <p class="view__subtitle">Customize your profile, theme, motion graphics, notifications, and stored data.</p>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <!-- Profile -->
+          <article class="card glass glow-border">
+            <div class="card__head">
+              <div>
+                <h2 class="card__title">Personal Profile</h2>
+                <p class="card__desc">Used across Home, Countdown, and Life Statistics</p>
+              </div>
+            </div>
+            <form id="profileForm" novalidate>
+              <div class="form-group">
+                <label class="field-label" for="setName">Display Name</label>
+                <input type="text" id="setName" class="input" placeholder="Explorer" maxlength="40" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="setDob">Your Date of Birth</label>
+                <input type="date" id="setDob" class="input" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="setTime">Birth Time (optional)</label>
+                <input type="time" id="setTime" class="input" value="00:00" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="setLeapRule">Feb 29 Birthday Rule (non-leap years)</label>
+                <select id="setLeapRule" class="input input--select">
+                  <option value="feb28">Celebrate on February 28</option>
+                  <option value="mar1">Celebrate on March 1</option>
+                </select>
+              </div>
+              <p class="field-error" id="profileError" role="alert"></p>
+              <button type="submit" class="btn btn--neon">Save Profile</button>
+            </form>
+          </article>
+
+          <!-- Preferences -->
+          <article class="card glass">
+            <div class="card__head">
+              <div>
+                <h2 class="card__title">Appearance &amp; System</h2>
+                <p class="card__desc">All preferences persist automatically in LocalStorage</p>
+              </div>
+            </div>
+
+            <div class="settings-list">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-row__title">Color Theme</div>
+                  <div class="setting-row__desc">Switch between futuristic dark and crisp light mode</div>
+                </div>
+                <label class="toggle" aria-label="Toggle light theme">
+                  <input type="checkbox" id="toggleTheme" />
+                  <span class="toggle__track"><span class="toggle__thumb"></span></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-row__title">Animations &amp; 3D Background</div>
+                  <div class="setting-row__desc">Enable Three.js floating scene, particles, and card tilt</div>
+                </div>
+                <label class="toggle" aria-label="Toggle animations">
+                  <input type="checkbox" id="toggleAnimations" checked />
+                  <span class="toggle__track"><span class="toggle__thumb"></span></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-row__title">Birthday Notifications</div>
+                  <div class="setting-row__desc" id="setNotifStatus">Checking browser support…</div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn--soft btn--sm" id="setEnableNotifBtn">Request</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="setTestNotifBtn">Test</button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-row__title">Auto-Check Today's Birthdays</div>
+                  <div class="setting-row__desc">Trigger an alert automatically while AGEVERSE is open</div>
+                </div>
+                <label class="toggle" aria-label="Toggle auto birthday notifications">
+                  <input type="checkbox" id="toggleAutoNotify" checked />
+                  <span class="toggle__track"><span class="toggle__thumb"></span></span>
+                </label>
+              </div>
+
+              <div class="setting-row setting-row--danger">
+                <div>
+                  <div class="setting-row__title">Clear Saved Data</div>
+                  <div class="setting-row__desc">Remove your profile, birthday reminders, and preferences</div>
+                </div>
+                <button type="button" class="btn btn--danger btn--sm" id="clearDataBtn">Clear All</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Reminder Modal -->
+  <div class="modal" id="editModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal__backdrop" data-close-modal="editModal"></div>
+    <div class="modal__card glass glow-border">
+      <div class="modal__head">
+        <h2 id="editModalTitle">Edit Birthday Reminder</h2>
+        <button type="button" class="icon-btn" data-close-modal="editModal" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="editReminderForm" novalidate>
+        <input type="hidden" id="editRemId" />
+        <div class="form-group">
+          <label class="field-label" for="editRemName">Person's Name *</label>
+          <input type="text" id="editRemName" class="input" maxlength="60" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="editRemDob">Date of Birth *</label>
+          <input type="date" id="editRemDob" class="input" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="editRemTag">Relationship</label>
+          <select id="editRemTag" class="input input--select">
+            <option value="Friend">Friend</option>
+            <option value="Family">Family</option>
+            <option value="Partner">Partner</option>
+            <option value="Colleague">Colleague</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="editRemNote">Gift Idea / Note</label>
+          <input type="text" id="editRemNote" class="input" maxlength="120" />
+        </div>
+        <p class="field-error" id="editRemError" role="alert"></p>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-close-modal="editModal">Cancel</button>
+          <button type="submit" class="btn btn--neon">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal" id="confirmModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal__backdrop" data-close-modal="confirmModal"></div>
+    <div class="modal__card glass modal__card--sm">
+      <div class="modal__head">
+        <h2 id="confirmModalTitle">Confirm Action</h2>
+        <button type="button" class="icon-btn" data-close-modal="confirmModal" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="modal__body" id="confirmModalMessage">Are you sure?</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" data-close-modal="confirmModal">Cancel</button>
+        <button type="button" class="btn btn--danger" id="confirmModalOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Third-Party Libraries (graceful fallback if offline) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+
+  <!-- Application Modules -->
+  <script src="js/dateUtils.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/notifications.js" defer></script>
+  <script src="js/threeScene.js" defer></script>
+  <script src="js/animations.js" defer></script>
+  <script src="js/calculator.js" defer></script>
+  <script src="js/reminders.js" defer></script>
+  <script src="js/statistics.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
